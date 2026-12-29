@@ -17,9 +17,7 @@ class GroqTranslator:
         # Error message patterns to check
         self.error_patterns = [
             "An unexpected error occurred",
-            "Please try again later",
-            "یک خطای غیرمنتظره رخ داد",
-            "لطفاً بعداً دوباره تلاش کنید"
+            "Please try again later"
         ]
 
     def _validate_translation(self, translated_text):
@@ -34,8 +32,8 @@ class GroqTranslator:
         return True
 
     def translate_to_persian(self, content, max_retries=3):
-        """Translate with retry logic and validation."""
-        self.logger.info("transaltion key" + self.api_key)
+        """Translate with retry logic and validation (to Russian)."""
+        self.logger.info("translation key" + str(self.api_key))
 
         if not content:
             self.logger.error("Empty content provided")
@@ -48,21 +46,22 @@ class GroqTranslator:
         }
 
         data = {
-            "model": "llama-3.3-70b-versatile",
+            "model": "openai/gpt-oss-120b",
             "messages": [
                 {
                     "role": "system",
-                    "content": ("you are a professional english to persian translator."
-                              '1- "Identify proper nouns (names of people, places, organizations, brands, etc.)."\n'
-                              '2- "Do not translate proper nouns."\n'
-                              '3- "Translate the given text to Persian."\n'
-                              '4- "Ensure the translation is human-readable and makes sense in Persian."\n'
-                              '5- "Align the text from right to left (RTL)."\n'
-                              '6- "Unless for Proper Nouns, do not include any English words."\n'
-                              '7- "Only provide the translated content."\n'
-                              '8- "Format for Telegram compatibility with appropriate emojis."\n'
-                              '9- "Maintain the original tone while being culturally relevant."\n')
-                },  
+                    "content": (
+                        "You are a professional English to Russian translator.\n"
+                        "1- Identify proper nouns (names of people, places, organizations, brands, etc.).\n"
+                        "2- Do not translate proper nouns.\n"
+                        "3- Translate the given text to Russian.\n"
+                        "4- Ensure the translation is human-readable and makes sense in Russian.\n"
+                        "5- Unless for proper nouns, do not include any English words.\n"
+                        "6- Only provide the translated content.\n"
+                        "7- Format for Telegram compatibility with appropriate emojis.\n"
+                        "8- Maintain the original tone while being culturally relevant.\n"
+                    )
+                },
                 {
                     "role": "user",
                     "content": content
@@ -79,21 +78,16 @@ class GroqTranslator:
                 result = response.json()
                 translated_text = result['choices'][0]['message']['content'].strip()
 
-                # Check for error messages before returning
                 if any(error in translated_text for error in self.error_patterns):
                     self.logger.error("Error message detected in translation")
                     return None
 
-                # Pass translated text to the proper nouns extractor
-                # return self.extract_proper_nouns(translated_text)
                 return translated_text
 
-                
             except Exception as e:
                 self.logger.error(f"Translation error: {e}")
                 return None
             
-            # Wait before retrying (exponential backoff)
             if attempt < max_retries - 1:
                 time.sleep(2 ** attempt)
         
@@ -111,16 +105,18 @@ class GroqTranslator:
         }
 
         data = {
-            "model": "llama-3.1-8b-instant",
+            "model": "openai/gpt-oss-120b",
             "messages": [
                 {
                     "role": "system",
-                    "content": ("you are a professional text editor.\n"
-                                "1- 'Identify all proper nouns such as company names, person names, and specific named entities.'\n"
-                                "2- 'if there's any proper nouns translated to persian make sure they are in English and the rest can stay persian (the translated language).'\n"
-                                "3- 'Preserve the context and ensure emojis remain intact.'\n"
-                                "4- 'Provide a final formatted response that maintains the text's original meaning and tone.'\n"
-                                "5- 'Do not add explanations, only return the processed text.'")
+                    "content": (
+                        "You are a professional text editor.\n"
+                        "1- Identify all proper nouns such as company names, person names, and specific named entities.\n"
+                        "2- If there are any proper nouns translated to Russian, make sure they are in English and the rest can stay Russian.\n"
+                        "3- Preserve the context and ensure emojis remain intact.\n"
+                        "4- Provide a final formatted response that maintains the text's original meaning and tone.\n"
+                        "5- Do not add explanations, only return the processed text."
+                    )
                 },
                 {
                     "role": "user",
@@ -137,7 +133,6 @@ class GroqTranslator:
             result = response.json()
             processed_text = result['choices'][0]['message']['content'].strip()
 
-            # Check for error messages before returning
             if any(error in processed_text for error in self.error_patterns):
                 self.logger.error("Error message detected in processing")
                 return None
@@ -160,18 +155,19 @@ class GroqTranslator:
         }
 
         data = {
-            "model": "llama3-70b-8192",
+            "model": "openai/gpt-oss-120b",
             "messages": [
                 {
                     "role": "system",
-                    "content": ("You are a content summarizer specialized in maintaining key information while reducing text length.\n"
-                              f"Summarize the following text to be under {max_chars} characters while:\n"
-                              "1- Maintaining key information and proper nouns\n"
-                              "2- Preserving the Persian language quality\n"
-                              "3- Keeping essential emojis\n"
-                              "4- Ensuring the summary is coherent and engaging"
-                              "5- make sure your response do not include any english explaination and jus provide the final answer only."
-                              )
+                    "content": (
+                        "You are a content summarizer specialized in maintaining key information while reducing text length.\n"
+                        f"Summarize the following text to be under {max_chars} characters while:\n"
+                        "1- Maintaining key information and proper nouns\n"
+                        "2- Preserving the Russian language quality\n"
+                        "3- Keeping essential emojis\n"
+                        "4- Ensuring the summary is coherent and engaging\n"
+                        "5- Make sure your response does not include any English explanation and just provide the final answer only."
+                    )
                 },
                 {
                     "role": "user",
